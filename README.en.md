@@ -20,6 +20,10 @@ Download [Naming v0.1.0 for Apple Silicon](https://github.com/OGVR/Naming/releas
 
 Korean filename normalization can change depending on the storage device or how files are transferred. Test with copies of important files first.
 
+## Share your feedback
+
+Your ideas can help make Naming better. Please share any issues, suggestions, or features you would like to see on [GitHub Issues](https://github.com/OGVR/Naming/issues). All feedback is welcome.
+
 ## Build for development
 
 You need an Apple Silicon Mac running macOS 12 or later and Xcode or Xcode Command Line Tools. From the project folder, run:

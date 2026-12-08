@@ -22,6 +22,10 @@
 
 [GitHub 릴리스 페이지](https://github.com/OGVR/Naming/releases/tag/v0.1.0)에서 `Naming-v0.1.0-Apple-Silicon.dmg`를 받아 열고, Naming 앱을 Applications 폴더로 끌어놓으세요. 배포 파일은 Apple 개발자 서명과 공증을 받았습니다.
 
+## 의견을 들려주세요
+
+Naming을 더 편리하게 만들 수 있도록 다양한 의견을 기다리고 있습니다. 사용하면서 불편했던 점, 발견한 오류, 추가하고 싶은 기능을 [GitHub 이슈](https://github.com/OGVR/Naming/issues)에 편하게 남겨 주세요.
+
 ## 개발용 앱 실행
 
 Apple Silicon Mac의 macOS 12 이상과 Xcode 또는 Xcode Command Line Tools가 필요합니다. 터미널에서 이 프로젝트 폴더로 이동한 뒤 실행하세요.
