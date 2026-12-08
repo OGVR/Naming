@@ -1,0 +1,50 @@
+# Naming
+
+[한국어](README.md) | English
+
+Naming is a macOS app that lets you preview and rename multiple files and folders at once. The app interface is currently in Korean.
+
+**Current release: v0.1.0 pre-release.** This is an early version. Please try it with copies before using it on important files.
+
+## Download
+
+Download [Naming v0.1.0 for Apple Silicon](https://github.com/OGVR/Naming/releases/tag/v0.1.0), unzip the file, and move `Naming.app` to your Applications folder. The app requires an Apple Silicon Mac running macOS 12 or later. The release is signed with a Developer ID and notarized by Apple.
+
+## Features
+
+- Replace, add, or remove text; organize numbers; add numbering; and change file extensions.
+- Preview changes and undo the most recent operation.
+- Browse files and folders, and save copies or results in a separate folder.
+- Convert Korean filenames to a format intended for Windows compatibility.
+- Check for new releases at startup and offer to open the download page. Updates are installed manually; the check is skipped if offline.
+
+Korean filename normalization can change depending on the storage device or how files are transferred. Test with copies of important files first.
+
+## Build for development
+
+You need an Apple Silicon Mac running macOS 12 or later and Xcode or Xcode Command Line Tools. From the project folder, run:
+
+```sh
+./scripts/build.sh
+```
+
+Open `build/Naming.app` in Finder. The script does not overwrite an existing build; move or delete it before building again. Development builds use a local signature and are not the notarized release.
+
+## Run checks
+
+```sh
+./scripts/check.sh
+```
+
+The checks use temporary files to test folder structure, protection of existing files, failures and undo, Korean filename normalization, and version comparisons. They do not test the interface or every storage device.
+
+## Project files
+
+- `Naming.swift`: app source code
+- `Info.plist`: app settings
+- `assets/`: app icon and support QR image
+- `scripts/`: build and check scripts
+- `tests/`: safety checks
+- `build/` and `local-artifacts/`: local files excluded from GitHub
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [SECURITY.md](SECURITY.md) for reporting security issues. These documents are currently in Korean.
