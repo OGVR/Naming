@@ -20,7 +20,7 @@
 
 ## 다운로드
 
-[GitHub 릴리스 페이지](https://github.com/OGVR/Naming/releases/tag/v0.1.0)에서 Apple Silicon용 파일을 받아 압축을 풀고 앱을 응용 프로그램 폴더로 옮기세요. 배포 파일은 Apple 개발자 서명과 공증을 받았습니다.
+[GitHub 릴리스 페이지](https://github.com/OGVR/Naming/releases/tag/v0.1.0)에서 `Naming-v0.1.0-Apple-Silicon.dmg`를 받아 열고, Naming 앱을 Applications 폴더로 끌어놓으세요. 배포 파일은 Apple 개발자 서명과 공증을 받았습니다.
 
 ## 개발용 앱 실행
 
