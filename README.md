@@ -59,3 +59,7 @@ Apple Silicon Mac의 macOS 12 이상과 Xcode 또는 Xcode Command Line Tools가
 **v0.1.0 프리릴리스**가 공개되어 있습니다. 현재 소스의 앱 버전은 **0.1.0**입니다. `local-artifacts/`의 0.8 설치 파일은 이전 버전입니다. 개발용 빌드는 로컬 서명만 사용하므로, 다른 사람에게 배포하기 전에는 배포용 빌드를 만들고 Apple Developer ID 서명과 공증, 실제 설치 및 실행을 확인해야 합니다. 앱 식별자(`com.naming.localapp`)와 버전도 배포 전에 확인해 주세요.
 
 의견과 수정 제안은 [참여 안내](CONTRIBUTING.md), 보안 문제 제보는 [보안 안내](SECURITY.md)를 확인해 주세요.
+
+## 라이선스
+
+Naming은 [MIT 라이선스](LICENSE)로 공개되어 있습니다. 라이선스와 저작권 표시를 포함하면 누구나 코드를 사용하고 수정할 수 있습니다.

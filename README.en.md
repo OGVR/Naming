@@ -52,3 +52,7 @@ The checks use temporary files to test folder structure, protection of existing 
 - `build/` and `local-artifacts/`: local files excluded from GitHub
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for contributions and [SECURITY.md](SECURITY.md) for reporting security issues. These documents are currently in Korean.
+
+## License
+
+Naming is available under the [MIT License](LICENSE). Please retain the copyright and license notices when using or sharing the code.
