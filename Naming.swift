@@ -3,16 +3,63 @@ import AppKit
 import Darwin
 import UniformTypeIdentifiers
 
+struct ReleaseVersion: Comparable {
+ let parts: [Int]
+ init?(_ text: String) {
+  let raw = text.hasPrefix("v") ? String(text.dropFirst()) : text
+  let components = raw.split(separator: ".", omittingEmptySubsequences: false)
+  guard components.count == 3, components.allSatisfy({ !$0.isEmpty && $0.allSatisfy({ $0.isASCII && $0.isNumber }) }),
+        let major = Int(components[0]), let minor = Int(components[1]), let patch = Int(components[2]) else { return nil }
+  parts = [major, minor, patch]
+ }
+ static func < (lhs: Self, rhs: Self) -> Bool { lhs.parts.lexicographicallyPrecedes(rhs.parts) }
+}
+struct GitHubRelease: Decodable {
+ let tag_name: String
+ let html_url: String
+ let draft: Bool
+}
+final class UpdateChecker {
+ static let shared = UpdateChecker()
+ private var started = false
+ func check() {
+  guard !started else { return }; started = true
+  guard let currentText = Bundle.main.object(forInfoDictionaryKey:"CFBundleShortVersionString") as? String,
+        let current = ReleaseVersion(currentText),
+        let api = URL(string:"https://api.github.com/repos/OGVR/Naming/releases?per_page=30") else { return }
+  var request = URLRequest(url:api); request.timeoutInterval = 10
+  request.setValue("application/vnd.github+json", forHTTPHeaderField:"Accept")
+  URLSession.shared.dataTask(with:request) { data,response,error in
+   guard error == nil, let response = response as? HTTPURLResponse, response.statusCode == 200,
+         let data = data, let releases = try? JSONDecoder().decode([GitHubRelease].self, from:data) else { return }
+   let candidates = releases.compactMap { release -> (ReleaseVersion, URL)? in
+    guard !release.draft, let version = ReleaseVersion(release.tag_name), version > current,
+          let url = URL(string:release.html_url), url.scheme == "https", url.host?.lowercased() == "github.com",
+          url.path.hasPrefix("/OGVR/Naming/releases/tag/") else { return nil }
+    return (version,url)
+   }
+   guard let latest = candidates.max(by: { $0.0 < $1.0 }) else { return }
+   DispatchQueue.main.async {
+    let alert = NSAlert(); alert.messageText = "새 버전이 나왔어요"
+    alert.informativeText = "Naming \(latest.0.parts.map(String.init).joined(separator:".")) 버전을 다운로드할 수 있어요."
+    alert.addButton(withTitle:"다운로드 페이지 열기"); alert.addButton(withTitle:"나중에")
+    if alert.runModal() == .alertFirstButtonReturn { NSWorkspace.shared.open(latest.1) }
+   }
+  }.resume()
+ }
+}
+
 struct FileItem: Identifiable { let id = UUID(); var url: URL; var proposed: String; var normalizeForWindows = false }
 enum Action: String, CaseIterable { case replace = "글자 바꾸기", add = "앞·뒤에 추가", remove = "글자 지우기", digits = "숫자 정리", pad = "자릿수 맞춤", number = "번호 붙이기", ext = "확장자 바꾸기·지우기", korean = "윈도우용 한글 이름" }
 final class AppDelegate: NSObject, NSApplicationDelegate {
  func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
  func applicationDidFinishLaunching(_ notification: Notification) {
   if let url = Bundle.main.url(forResource:"Naming",withExtension:"icns"), let image = NSImage(contentsOf:url) { NSApp.applicationIconImage = image }
+  UpdateChecker.shared.check()
  }
 
 }
-@main struct Namegyeol: App { @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate; @StateObject var model = Model(); var body: some Scene { WindowGroup("Naming") { ContentView().environmentObject(model).frame(minWidth: 900, minHeight: 580) } } }
+@main struct Naming: App { @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate; @StateObject var model = Model(); var body: some Scene { WindowGroup("Naming") { ContentView().environmentObject(model).frame(minWidth: 900, minHeight: 580) } } }
 final class Model: ObservableObject {
  @Published var treeRoot: URL?; @Published var files: [FileItem] = []; @Published var selected: UUID?; @Published var history: [String] = ["파일을 추가하고 작업을 선택하세요."]; @Published var error: String?; @Published var undo: [(URL,URL)] = []
  func diskName(_ url:URL)->String {

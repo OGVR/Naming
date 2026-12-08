@@ -12,3 +12,6 @@ xcuserdata/
 *.p12
 *.p8
 *.mobileprovision
+
+# 로컬에 보관하는 이전 빌드
+local-artifacts/

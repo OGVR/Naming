@@ -1,6 +1,10 @@
 @main struct TestRun {
  static func check(_ condition:@autoclosure ()->Bool,_ message:String) {if !condition(){fatalError(message)}}
  static func main() throws {
+  check(ReleaseVersion("v0.1.10")! > ReleaseVersion("0.1.9")!,"version numbers must compare numerically")
+  check(ReleaseVersion("0.2.0")! > ReleaseVersion("0.1.99")!,"minor version comparison failed")
+  check(ReleaseVersion("v0.1.0") == ReleaseVersion("0.1.0"),"version prefix should be ignored")
+  check(ReleaseVersion("v0.1.0-beta") == nil && ReleaseVersion("v0.1") == nil,"invalid version should be rejected")
   let fm=FileManager.default;let root=URL(fileURLWithPath:ProcessInfo.processInfo.environment["NAMING_TEST_DIR"]!,isDirectory:true)
   try fm.createDirectory(at:root,withIntermediateDirectories:true)
   let tree=root.appendingPathComponent("원본",isDirectory:true);let sub=tree.appendingPathComponent("자료",isDirectory:true)
