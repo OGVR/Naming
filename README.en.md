@@ -4,11 +4,11 @@
 
 Naming is a macOS app that lets you preview and rename multiple files and folders at once. The app interface is currently in Korean.
 
-**Current release: v0.1.0 pre-release.** This is an early version. Please try it with copies before using it on important files.
+**Current source version: v1.0.0.** The installer is being prepared. The currently published installer is v0.1.0.
 
 ## Download
 
-Download [Naming for Apple Silicon](https://github.com/OGVR/Naming/releases), open the DMG, and drag `Naming.app` to the Applications folder. The app requires an Apple Silicon Mac running macOS 12 or later. The published v0.1.0 release is signed with a Developer ID and notarized by Apple; v0.2.0 is being prepared.
+Download [Naming for Apple Silicon](https://github.com/OGVR/Naming/releases), open the DMG, and drag `Naming.app` to the Applications folder. The app requires an Apple Silicon Mac running macOS 12 or later. The published v0.1.0 release is signed with a Developer ID and notarized by Apple; v1.0.0 is being prepared.
 
 ## Features
 
