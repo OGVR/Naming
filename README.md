@@ -4,7 +4,7 @@
 
 여러 파일과 폴더의 이름을 미리 확인하고 한 번에 바꾸는 macOS 앱입니다.
 
-**현재 버전: v0.1.0 프리릴리스** — 정식 출시 전 미리 공개하는 버전입니다. 사용 중 문제가 생길 수 있으니 중요한 파일은 복사본으로 먼저 확인해 주세요.
+**공개 버전: v0.1.0 프리릴리스** · v0.2.0 배포 준비 중. 사용 중 문제가 생길 수 있으니 중요한 파일은 복사본으로 먼저 확인해 주세요.
 
 ## 주요 기능
 
@@ -12,15 +12,15 @@
 - 바뀔 이름 미리보기와 마지막 작업 되돌리기
 - 파일과 폴더 탐색, 복사본 또는 별도 폴더에 저장
 - Windows에서 한글 이름이 잘 보이도록 이름 형식 변환
-- 앱을 시작할 때 새 버전을 확인하고 다운로드 페이지 안내
+- 새 버전 자동 확인과 앱 안에서 업데이트 설치 (Sparkle)
 
-앱을 열 때 GitHub에서 새 버전을 확인합니다. 새 버전이 있으면 다운로드 페이지를 열지 선택할 수 있으며, 설치는 직접 진행합니다. 인터넷 연결이 없으면 확인을 건너뜁니다.
+앱에서 새 버전을 확인하고 업데이트가 있으면 설치를 안내합니다. 메뉴의 **Naming → 업데이트 확인…**에서도 확인할 수 있습니다. 자동 업데이트는 Sparkle이 포함된 새 버전부터 사용할 수 있습니다.
 
 파일을 옮기는 방법이나 저장 장치에 따라 한글 이름의 형식이 다시 바뀔 수 있습니다. 중요한 파일은 복사본으로 먼저 확인해 주세요.
 
 ## 다운로드
 
-[GitHub 릴리스 페이지](https://github.com/OGVR/Naming/releases/tag/v0.1.0)에서 `Naming-v0.1.0-Apple-Silicon.dmg`를 받아 열고, Naming 앱을 Applications 폴더로 끌어놓으세요. 배포 파일은 Apple 개발자 서명과 공증을 받았습니다.
+[GitHub 릴리스 페이지](https://github.com/OGVR/Naming/releases)에서 설치 파일을 받아 열고, Naming 앱을 Applications 폴더로 끌어놓으세요. 공개된 v0.1.0 배포 파일은 Apple 개발자 서명과 공증을 받았습니다.
 
 ## 의견을 들려주세요
 
@@ -29,6 +29,7 @@ Naming을 더 편리하게 만들 수 있도록 다양한 의견을 기다리고
 ## 개발용 앱 실행
 
 Apple Silicon Mac의 macOS 12 이상과 Xcode 또는 Xcode Command Line Tools가 필요합니다. 터미널에서 이 프로젝트 폴더로 이동한 뒤 실행하세요.
+처음 빌드할 때 Sparkle을 내려받아 무결성을 확인합니다.
 
 ```sh
 ./scripts/build.sh
@@ -56,7 +57,16 @@ Apple Silicon Mac의 macOS 12 이상과 Xcode 또는 Xcode Command Line Tools가
 
 ## 배포 전 확인
 
-**v0.1.0 프리릴리스**가 공개되어 있습니다. 현재 소스의 앱 버전은 **0.1.0**입니다. `local-artifacts/`의 0.8 설치 파일은 이전 버전입니다. 개발용 빌드는 로컬 서명만 사용하므로, 다른 사람에게 배포하기 전에는 배포용 빌드를 만들고 Apple Developer ID 서명과 공증, 실제 설치 및 실행을 확인해야 합니다. 앱 식별자(`com.naming.localapp`)와 버전도 배포 전에 확인해 주세요.
+자동 업데이트를 배포하려면 다음 작업이 필요합니다.
+
+1. Sparkle이 포함된 앱을 Developer ID로 서명하고 공증한 뒤 첫 버전을 배포합니다. 기존 0.1.0 사용자는 다운로드 페이지에서 이 버전을 직접 설치해야 합니다.
+2. 다음 버전부터 `CFBundleShortVersionString`과 `CFBundleVersion`을 올리고, 서명·공증한 앱을 ZIP 또는 DMG로 만듭니다.
+3. 배포 파일을 별도 폴더에 넣고 `build/sparkle-2.10.1/bin/generate_appcast --account naming-updates --download-url-prefix https://github.com/OGVR/Naming/releases/download/태그/ 폴더경로`를 실행합니다. 기존 업데이트를 유지하려면 현재 `appcast.xml`도 그 폴더에 넣습니다.
+4. 생성된 배포 파일을 GitHub 릴리스에 올리고, 생성된 `appcast.xml`을 저장소의 `main`에 반영합니다. 게시 후 실제 앱에서 설치까지 확인합니다.
+
+업데이트 서명 키는 이 Mac의 키체인에 `naming-updates` 계정으로 보관됩니다. 키를 안전하게 백업하고 다른 사람에게 공개하지 마세요. 키를 잃으면 기존 앱의 업데이트를 서명할 수 없습니다. 공개 키는 `Info.plist`에 들어 있습니다.
+
+개발용 빌드는 로컬 서명만 사용하므로, 다른 사람에게 배포하기 전에는 배포용 빌드를 만들고 Apple Developer ID 서명과 공증, 실제 설치 및 실행을 확인해야 합니다. 앱 식별자(`com.naming.localapp`)와 버전도 배포 전에 확인해 주세요.
 
 의견과 수정 제안은 [참여 안내](CONTRIBUTING.md), 보안 문제 제보는 [보안 안내](SECURITY.md)를 확인해 주세요.
 

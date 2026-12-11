@@ -2,6 +2,9 @@ import SwiftUI
 import AppKit
 import Darwin
 import UniformTypeIdentifiers
+#if canImport(Sparkle)
+import Sparkle
+#endif
 
 struct ReleaseVersion: Comparable {
  let parts: [Int]
@@ -52,14 +55,28 @@ final class UpdateChecker {
 struct FileItem: Identifiable { let id = UUID(); var url: URL; var proposed: String; var normalizeForWindows = false }
 enum Action: String, CaseIterable { case replace = "글자 바꾸기", add = "앞·뒤에 추가", remove = "글자 지우기", digits = "숫자 정리", pad = "자릿수 맞춤", number = "번호 붙이기", ext = "확장자 바꾸기·지우기", korean = "윈도우용 한글 이름" }
 final class AppDelegate: NSObject, NSApplicationDelegate {
+ #if canImport(Sparkle)
+ let updaterController = SPUStandardUpdaterController(startingUpdater: true, updaterDelegate: nil, userDriverDelegate: nil)
+ #endif
  func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
  func applicationDidFinishLaunching(_ notification: Notification) {
   if let url = Bundle.main.url(forResource:"Naming",withExtension:"icns"), let image = NSImage(contentsOf:url) { NSApp.applicationIconImage = image }
+  #if !canImport(Sparkle)
   UpdateChecker.shared.check()
+  #endif
  }
 
 }
-@main struct Naming: App { @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate; @StateObject var model = Model(); var body: some Scene { WindowGroup("Naming") { ContentView().environmentObject(model).frame(minWidth: 900, minHeight: 580) } } }
+struct UpdateCommands: Commands {
+ var body: some Commands {
+ #if canImport(Sparkle)
+ CommandGroup(after:.appInfo) { Button("업데이트 확인…") { (NSApp.delegate as? AppDelegate)?.updaterController.checkForUpdates(nil) } }
+ #else
+ CommandGroup(after:.appInfo) { Button("업데이트 확인…") { UpdateChecker.shared.check() } }
+ #endif
+ }
+}
+@main struct Naming: App { @NSApplicationDelegateAdaptor(AppDelegate.self) var appDelegate; @StateObject var model = Model(); var body: some Scene { WindowGroup("Naming") { ContentView().environmentObject(model).frame(minWidth: 900, minHeight: 580) }.commands { UpdateCommands() } } }
 final class Model: ObservableObject {
  @Published var treeRoot: URL?; @Published var files: [FileItem] = []; @Published var selected: UUID?; @Published var history: [String] = ["파일을 추가하고 작업을 선택하세요."]; @Published var error: String?; @Published var undo: [(URL,URL)] = []
  func diskName(_ url:URL)->String {
@@ -315,26 +332,25 @@ struct FolderTreeRow: View {
  }
 }
 struct ContentView: View {
- @EnvironmentObject var m:Model; @State var action:Action?; @State var first=""; @State var second=""; @State var mode=0; @State var saveSheet=false; @AppStorage("saveInFolder") var folder=false; @AppStorage("saveCopy") var copy=true; @State var dragging=false; @State var feedbackSheet=false; @State var helpSheet=false; @State var developerSheet=false; @State var supportSheet=false; @State var folderTree: FolderNode?; @State var treeSelection: Set<URL> = []; @State var outputFolderName="Naming 결과"
+ @EnvironmentObject var m:Model; @State var action:Action?; @State var first=""; @State var second=""; @State var mode=0; @State var saveSheet=false; @AppStorage("saveInFolder") var folder=false; @AppStorage("saveCopy") var copy=true; @State var dragging=false; @State var feedbackSheet=false; @State var helpSheet=false; @State var developerSheet=false; @State var supportSheet=false; @State var folderTree: FolderNode?; @State var treeSelection: Set<URL> = []; @State var outputFolderName="Naming 결과"; @State var editingFile: FileItem?; @State var editedName=""
  var body: some View {
   VStack(spacing:0) {
-   HStack(spacing:8) {
-    Text("이름 바꾸기").font(.system(size:12,weight:.semibold)).padding(.trailing,4)
-    actionChip(.replace);actionChip(.add);actionChip(.number);actionChip(.korean)
-    Menu {ForEach([Action.remove,.digits,.pad,.ext],id:\.self) {a in Button {startAction(a)} label:{Label(a.rawValue,systemImage:actionIcon(a))}}} label:{Label("더 보기",systemImage:"ellipsis.circle")}.disabled(m.files.isEmpty)
-    Spacer(minLength:0)
-   }.controlSize(.regular).padding(.horizontal,22).padding(.vertical,9).background(Color(nsColor:.controlBackgroundColor).opacity(0.45))
+   VStack(alignment:.leading,spacing:8) {
+    Text("이름 바꾸기").font(.system(size:12,weight:.semibold))
+    HStack(spacing:8) {actionChip(.replace);actionChip(.add);actionChip(.remove);actionChip(.digits);Spacer(minLength:0)}
+    HStack(spacing:8) {actionChip(.pad);actionChip(.number);actionChip(.ext);actionChip(.korean);Spacer(minLength:0)}
+   }.controlSize(.regular).padding(.horizontal,22).padding(.vertical,9).frame(maxWidth:.infinity,alignment:.leading).background(Color(nsColor:.controlBackgroundColor).opacity(0.45))
    Divider()
    VStack(spacing:0) {
     HStack(spacing:10) {
-     Text("파일 목록").font(.system(size:13,weight:.semibold));Text("\(m.files.count)").font(.system(size:11,weight:.semibold)).foregroundColor(.accentColor).padding(.horizontal,8).padding(.vertical,4).background(Color(red:0.08,green:0.26,blue:0.88).opacity(0.08)).clipShape(Capsule())
+     Text("파일 목록").font(.system(size:13,weight:.semibold));Text("이름을 더블클릭해 개별 수정").font(.caption).foregroundColor(.secondary);Text("\(m.files.count)").font(.system(size:11,weight:.semibold)).foregroundColor(.accentColor).padding(.horizontal,8).padding(.vertical,4).background(Color(red:0.08,green:0.26,blue:0.88).opacity(0.08)).clipShape(Capsule())
      Spacer()
      Menu {Button("이름순 정렬"){m.files.sort{$0.url.lastPathComponent.localizedStandardCompare($1.url.lastPathComponent) == .orderedAscending}};Button("선택 항목 빼기"){m.files.removeAll{$0.id==m.selected};m.selected=nil}.disabled(m.selected==nil);Divider();Button("미리보기 초기화"){for i in m.files.indices {m.files[i].proposed=m.diskName(m.files[i].url);m.files[i].normalizeForWindows=false}};Button("목록 비우기"){m.files=[];m.treeRoot=nil}} label:{Label("목록 관리",systemImage:"ellipsis.circle")}.disabled(m.files.isEmpty)
      Button(action:m.undoLast){Label("되돌리기",systemImage:"arrow.uturn.backward")}.disabled(m.undo.isEmpty)
     }.padding(.horizontal,22).padding(.vertical,12)
     Divider()
     ZStack {
-     Table(m.files,selection:$m.selected) {TableColumn("현재 이름") {f in Text(m.diskName(f.url))};TableColumn("바뀔 이름") {f in Text(f.proposed).foregroundColor(Array(f.proposed.utf8) == Array(m.diskName(f.url).utf8) ? .primary : .accentColor)}}
+     Table(m.files,selection:$m.selected) {TableColumn("현재 이름") {f in Text(m.diskName(f.url)).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle()).onTapGesture(count:2) {editFile(f)}};TableColumn("바뀔 이름") {f in Text(f.proposed).foregroundColor(Array(f.proposed.utf8) == Array(m.diskName(f.url).utf8) ? .primary : .accentColor).frame(maxWidth:.infinity,alignment:.leading).contentShape(Rectangle()).onTapGesture(count:2) {editFile(f)}}}
      if m.files.isEmpty {VStack(spacing:11) {Image(systemName:"doc.on.doc").font(.system(size:30,weight:.light)).foregroundColor(.accentColor);Text("정리할 파일을 추가해 주세요").font(.system(size:14,weight:.semibold));Text("파일을 끌어 놓거나 파일 추가 버튼을 눌러요").font(.system(size:11)).foregroundColor(.secondary);Button("파일 추가",action:m.add).padding(.top,5)}.padding(30)}
     }
    }
@@ -365,6 +381,7 @@ struct ContentView: View {
    return !accepted.isEmpty
  }
   .sheet(item:$action) { a in ruleSheet(a) }
+ .sheet(item:$editingFile) { item in editFileView(item) }
  .sheet(item:$folderTree) { root in folderTreeView(root) }
  .sheet(isPresented:$saveSheet) { saveView }
  .sheet(isPresented:$feedbackSheet) { feedbackView }
@@ -372,6 +389,21 @@ struct ContentView: View {
  .sheet(isPresented:$developerSheet) { developerView }
  .sheet(isPresented:$supportSheet) { supportView }
  .alert("처리할 수 없어요",isPresented:Binding(get:{m.error != nil},set:{if !$0 {m.error=nil}})) {Button("확인"){m.error=nil}} message:{Text(m.error ?? "")}
+ }
+ func editFile(_ item:FileItem) { m.selected=item.id; editedName=item.proposed; editingFile=item }
+ func editFileView(_ item:FileItem)->some View {
+  VStack(alignment:.leading,spacing:14) {
+   Text("이름 개별 수정").font(.headline)
+   Text("현재 이름: \(m.diskName(item.url))").font(.caption).foregroundColor(.secondary).textSelection(.enabled)
+   TextField("바꿀 이름",text:$editedName).textFieldStyle(.roundedBorder)
+   Text("확장자까지 포함해 입력해 주세요.").font(.caption).foregroundColor(.secondary)
+   if !m.validFolderName(editedName) {Text("이름을 입력해 주세요. / 와 : 는 사용할 수 없어요.").font(.caption).foregroundColor(.red)}
+   HStack {Spacer();Button("취소"){editingFile=nil}.keyboardShortcut(.cancelAction);Button("미리보기에 반영") {
+    if let index=m.files.firstIndex(where:{$0.id == item.id}) {m.files[index].proposed=m.files[index].normalizeForWindows ? editedName.precomposedStringWithCanonicalMapping : editedName}
+    editingFile=nil
+   }.buttonStyle(.borderedProminent).keyboardShortcut(.defaultAction).disabled(!m.validFolderName(editedName) || m.isParentOfAnotherSelection(item))}
+   if m.isParentOfAnotherSelection(item) {Text("안의 항목과 함께 선택한 폴더는 이름을 바꿀 수 없어요.").font(.caption).foregroundColor(.secondary)}
+  }.padding(24).frame(width:440)
  }
  func chooseFolder() {
   let panel=NSOpenPanel();panel.canChooseFiles=false;panel.canChooseDirectories=true;panel.allowsMultipleSelection=false;panel.prompt="폴더 열기"
