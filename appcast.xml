@@ -1,8 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?>
-<rss version="2.0" xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle">
-  <channel>
-    <title>Naming 업데이트</title>
-    <link>https://github.com/OGVR/Naming</link>
-    <description>Naming의 새 버전</description>
-  </channel>
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Naming</title>
+        <item>
+            <title>1.0.0</title>
+            <pubDate>Fri, 11 Dec 2026 11:11:27 +0900</pubDate>
+            <sparkle:version>2</sparkle:version>
+            <sparkle:shortVersionString>1.0.0</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>12.0</sparkle:minimumSystemVersion>
+            <sparkle:hardwareRequirements>arm64</sparkle:hardwareRequirements>
+            <enclosure url="https://github.com/OGVR/Naming/releases/download/v1.0.0/Naming-v1.0.0-Apple-Silicon.zip" length="3167472" type="application/octet-stream" sparkle:edSignature="hrTbuhbINTinHaIBVhYskZBjaK3fFOUpk+L+28UK/g2LjJproIUvPzshYwI122QT/2qhUrPjpO9FQv1XSUZRAA=="/>
+        </item>
+    </channel>
 </rss>

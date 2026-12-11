@@ -4,7 +4,7 @@
 
 여러 파일과 폴더의 이름을 미리 확인하고 한 번에 바꾸는 macOS 앱입니다.
 
-**현재 소스 버전: v1.0.0** · 설치 파일 배포 준비 중. 현재 공개된 설치 파일은 v0.1.0입니다.
+**현재 버전: v1.0.0**
 
 ## 주요 기능
 
@@ -20,7 +20,7 @@
 
 ## 다운로드
 
-[GitHub 릴리스 페이지](https://github.com/OGVR/Naming/releases)에서 설치 파일을 받아 열고, Naming 앱을 Applications 폴더로 끌어놓으세요. 공개된 v0.1.0 배포 파일은 Apple 개발자 서명과 공증을 받았습니다.
+[GitHub 릴리스 페이지](https://github.com/OGVR/Naming/releases/tag/v1.0.0)에서 설치 파일을 받아 열고, Naming 앱을 Applications 폴더로 끌어놓으세요. 앱은 Apple 개발자 서명과 공증을 받았습니다.
 
 ## 의견을 들려주세요
 
